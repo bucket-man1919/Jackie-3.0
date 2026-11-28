@@ -36,3 +36,27 @@ export function quickPrescription(ex){
  const {logs,effort,sessionNotes,setup,templateKey,programmeVersion,blockName,reducedBlock,warmupBasis,skipped,...p}=ex;
  return {...p,progression:'manual',sets:p.setPlan?.length??p.sets};
 }
+
+export function workoutGroups(exercises){
+ const groups=[];for(let i=0;i<exercises.length;i++){const pair=pairAt(exercises,i);if(pair&&pair[0]===i){groups.push(pair);i++}else groups.push([i]);}return groups;
+}
+export function groupRounds(exercises,indices){
+ const work=indices.map(i=>exercises[i].logs.filter(s=>s.kind==='work'));
+ const total=Math.max(0,...work.map(w=>w.length));
+ let done=0;for(let i=0;i<total;i++){if(work.every(w=>!w[i]||w[i].done))done++;else break;}
+ return {done,total};
+}
+export function nextUnfinished(exercises,index){
+ const pending=e=>!e.skipped&&e.logs.some(s=>s.kind==='work'&&!s.done);
+ for(let i=index+1;i<exercises.length;i++)if(pending(exercises[i]))return i;
+ for(let i=0;i<index;i++)if(pending(exercises[i]))return i;
+ return null;
+}
+export function copyPreviousSets(ex,previous){
+ if(!previous||ex.mode!==previous.mode||ex.setPlan?.length)return ex;
+ const prior=previous.logs.filter(s=>s.done&&s.kind==='work');let i=0;
+ return {...ex,logs:ex.logs.map(s=>{if(s.kind!=='work')return s;const p=prior[i++];if(s.done||!p)return s;
+ const reps=Number(p.reps),weight=Number(p.weight);
+ if(!Number.isInteger(reps)||reps<1||!Number.isFinite(weight)||weight<0||(['barbell','dumbbell'].includes(ex.mode)&&weight<=0))return s;
+ return {...s,weight:p.weight,reps:p.reps};})};
+}
