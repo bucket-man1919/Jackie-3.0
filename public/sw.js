@@ -1,5 +1,5 @@
 // Cache only the public app shell; never cache Supabase requests or private data.
-const CACHE='jackie-shell-0.21';
+const CACHE='jackie-shell-0.22';
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);const root=new URL('./',self.location.href);
  const response=await fetch(root,{cache:'reload'});if(!response.ok)throw Error('Shell fetch failed');
