@@ -1,6 +1,6 @@
 import {createClient} from '@supabase/supabase-js';
 export const supabase=createClient('https://qagfhgpbsjxikgjhxrdc.supabase.co','sb_publishable_ymximHZYZ6DsfCTl6b7DVA_TC5XNK2E');
-export type Table='workouts'|'weigh_ins'|'measurements'|'programmes'|'exercise_notes'|'conditioning'|'prehab_logs'|'settings';
+export type Table='workouts'|'weigh_ins'|'measurements'|'programmes'|'exercise_notes'|'conditioning'|'prehab_logs'|'settings'|'recovery_checkins'|'issues';
 export type RecordRow={id:string;user_id:string;updated_at:string;[key:string]:unknown};
 type Entry={key:string;table:Table;row:RecordRow;pending:boolean};
 const db=new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('jackie-v3',1);r.onupgradeneeded=()=>r.result.createObjectStore('records',{keyPath:'key'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
