@@ -1,0 +1,6 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {liftStats,weeklyVolume,trendRate,goalEstimate} from '../src/analytics.mjs';
+const w={status:'completed',performed_on:'2026-11-28',exercises:[{key:'bench',name:'Bench',mode:'barbell',logs:[{kind:'warmup',done:true,weight:'45',reps:'5'},{kind:'work',done:true,weight:'100',reps:'5'},{kind:'work',done:false,weight:'200',reps:'5'}]}]};
+test('PR and tonnage exclude warmups, drafts and incomplete sets',()=>{const r=liftStats([w,{...w,status:'draft'}],'bench');assert.equal(r.records[0].lb,100);assert.equal(r.sessions[0].volume,500);assert.equal(r.sessions[0].sets,1)});
+test('weekly primary and secondary sets remain separate',()=>{const r=weeklyVolume([w],'2026-11-23','2026-11-29');assert.equal(r.sets,1);assert.equal(r.groups.Chest.primary,1);assert.equal(r.groups.Triceps.secondary,1)});
+test('dumbbell tonnage counts both hands',()=>{const d={...w,exercises:[{...w.exercises[0],mode:'dumbbell'}]};assert.equal(liftStats([d],'bench').sessions[0].volume,1000)});
+test('trend requires at least seven days and compatible direction',()=>{const p=[{date:'2026-11-14',trendLb:225},{date:'2026-11-28',trendLb:223}];assert.equal(trendRate(p),-1);assert.equal(goalEstimate(p,220).weeks,3);assert.equal(goalEstimate(p,230),null);assert.equal(trendRate(p.slice(1)),null)});
