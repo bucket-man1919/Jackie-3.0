@@ -11,7 +11,7 @@ function NumberChart({points,unit}:{points:{date:string;value:number}[];unit:str
 export function Conditioning({uid,onSync}:Props){
  const [rows,setRows]=useState<RecordRow[]>([]),[loaded,setLoaded]=useState(false),[day,setDay]=useState(today()),[activity,setActivity]=useState('run'),[minutes,setMinutes]=useState(''),[distance,setDistance]=useState(''),[unit,setUnit]=useState('mi'),[hr,setHr]=useState(''),[effort,setEffort]=useState(''),[notes,setNotes]=useState(''),[editing,setEditing]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  useEffect(()=>{let live=true;cached(uid,'conditioning').then(r=>{if(live){setRows(r);setLoaded(true)}}).catch(e=>{if(live)setError(String(e))});return()=>{live=false}},[uid]);
- const shown=rows.filter(r=>!(r.details as {hidden?:boolean}|undefined)?.hidden);const week=weekBounds(today()),totals=activitySummary(shown,week.start,week.end);
+ const shown=rows.filter(r=>!(r.details as {hidden?:boolean}|undefined)?.hidden);const week=weekBounds(today()),totals=activitySummary(shown.map(r=>({performed_on:String(r.performed_on),activity:String(r.activity),duration_seconds:r.duration_seconds,distance_m:r.distance_m})),week.start,week.end);
  const runHistory=shown.filter(r=>r.activity==='run'&&Number(r.distance_m)>0&&Number(r.duration_seconds)>0).sort((a,b)=>string(a.performed_on).localeCompare(string(b.performed_on)));
  const pts=runHistory.map(r=>({date:string(r.performed_on),value:Number(r.distance_m)/MILE_M}));
  const pace=paceSeconds(Number(minutes)*60,Number(distance)*(unit==='mi'?MILE_M:1000));
