@@ -31,15 +31,25 @@ export function warmups(target,bar,inventory,options={}){
  const available=[...sums].map(s=>bar+s/1000).filter(w=>w>=min&&w<target).sort((a,b)=>a-b);
  if(!available.length)return [];
  const gap=Math.max(5,target*.075);
- const ramp=options.short?[[.6,3],[.82,1]]:[[0,5],[.5,4],[.7,3],[.85,1]];
+ const heavy=target>=bar*6;
+ const ramp=options.short?[[.6,3],[.82,1]]:heavy?[[.33,5],[.55,3],[.77,2],[.9,1]]:[[0,5],[.5,3],[.7,2],[.85,1]];
  const out=[];
+ const simple=w=>Math.abs((w-bar)/5-Math.round((w-bar)/5))<1e-8;
  for(const [fraction,reps] of ramp){
   const desired=Math.max(min,bar,target*fraction);
-  // Prefer a lower attainable load, never repeat a ramp or add a near-work set.
-  const w=available.filter(w=>w<=desired+1e-8).at(-1);
-  if(w===undefined||target-w<gap||out.length&&w-out.at(-1).weight<gap)continue;
+  const lower=out.length?out.at(-1).weight+gap:min;
+  const candidates=available.filter(w=>w>=lower&&target-w>=gap);
+  if(!candidates.length)continue;
+  // Round to practical 5 lb increments when close enough, without inventing plates.
+  const tolerance=Math.max(2.5,target*.035);
+  const nearby=candidates.filter(w=>Math.abs(w-desired)<=tolerance+1e-8);
+  const conventional=nearby.filter(simple);
+  const pool=conventional.length?conventional:nearby;
+  const w=pool.length?pool.reduce((best,x)=>Math.abs(x-desired)<Math.abs(best-desired)-1e-8?x:best):candidates.filter(w=>w<=desired+1e-8).at(-1);
+  if(w===undefined)continue;
   out.push({weight:w,reps,rest:fraction>=.8?90:fraction>=.65?60:45});
  }
+ if(options.includeBar&&min===bar&&out.length&&out[0].weight>bar)out.unshift({weight:bar,reps:5,rest:45});
  // Very light work may have only an empty-bar preparation set.
  if(!out.length&&!options.short&&available[0]===bar)out.push({weight:bar,reps:3,rest:45});
  return out;
