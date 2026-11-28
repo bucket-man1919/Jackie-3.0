@@ -1,0 +1,1 @@
+import type {RecordRow,Table} from './storage';export const tables:Table[];export type BackupData=Record<Table,RecordRow[]>;export type RestorePlan=Record<Table,{missing:RecordRow[];skipped:number}>;export function parseBackup(raw:string,uid:string):BackupData;export function previewRestore(data:BackupData,existing:Partial<BackupData>):RestorePlan;
