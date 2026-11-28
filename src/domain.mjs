@@ -59,7 +59,7 @@ export function warmups(target,bar,inventory,options={}){
  const reverse=[final];
  if(!reduced){
   let jump=Math.max(5,(target-final)*1.25);
-  const maxJump=profile==='press'?Math.max(25,Math.min(60,target*.25)):Math.max(30,Math.min(90,target*.25));
+  const maxJump=profile==='press'?Math.max(25,Math.min(60,target*.25)):Math.max(45,Math.min(90,target*.25));
   while(reverse.length<12){
    const current=reverse.at(-1),remaining=current-first;
    if(remaining<=gap)break;
@@ -73,7 +73,7 @@ export function warmups(target,bar,inventory,options={}){
  }else if(final-first>=gap)reverse.push(first);
  const weights=reverse.reverse();
  if(!reduced){
-  const limit=profile==='press'?Math.max(25,Math.min(60,target*.25)):Math.max(30,Math.min(90,target*.25));
+  const limit=profile==='press'?Math.max(25,Math.min(60,target*.25)):Math.max(45,Math.min(90,target*.25));
   for(let i=0;i<weights.length-1&&weights.length<12;i++){const a=weights[i],b=weights[i+1];if(b-a>limit+5){const mid=pick((a+b)/2,a+gap,b-gap);if(mid!==undefined){weights.splice(i+1,0,mid);i--}}}
   for(let i=1;i<weights.length-1;i++){const a=weights[i-1],b=weights[i],c=weights[i+1];if(b-a+5<c-b){const mid=pick(a+(c-a)*.55,a+gap,c-gap);if(mid!==undefined)weights[i]=mid}}
  }
