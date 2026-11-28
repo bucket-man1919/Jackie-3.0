@@ -1,3 +1,4 @@
+import {configureUtterance} from './speech-voice';
 import {useState,useEffect,useRef} from 'react';
 import {exercises,routines,pyramids} from './prehab-library.mjs';
 import {phasesFor,completedStreak,type Phase} from './prehab-engine.mjs';
@@ -7,7 +8,7 @@ const meta:Record<string,{title:string;hint:string}>={morning:{title:'Morning mo
 type Run={routine:string;ids:string[];index:number;phases:Phase[];phase:number;left:number;paused:boolean;ready:boolean;day:string};
 type Props={uid:string;onSync:()=>Promise<void>};
 type Length=keyof typeof pyramids;
-function speech(s:string,on:boolean){if(!on||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.rate=1.05;speechSynthesis.speak(u)}catch{}}
+function speech(s:string,on:boolean){if(!on||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=configureUtterance(new SpeechSynthesisUtterance(s));speechSynthesis.speak(u)}catch{}}
 async function stableId(user:string,day:string,routine:string,ex:string){const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode([user,day,routine,ex].join(':')))).slice(0,16);hash[6]=(hash[6]&15)|80;hash[8]=(hash[8]&63)|128;const h=Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)}
 export function Prehab({uid,onSync}:Props){
  const [logs,setLogs]=useState<RecordRow[]>([]),[loaded,setLoaded]=useState(false),[selected,setSelected]=useState(''),[length,setLength]=useState<Length>('full'),[lead,setLead]=useState<'Left'|'Right'>('Left'),[voice,setVoice]=useState(()=>localStorage.getItem('jackie_voice')!=='off'),[position,setPosition]=useState('all'),[run,setRun]=useState<Run|null>(null),[error,setError]=useState(''),[message,setMessage]=useState(''),[importing,setImporting]=useState(false);
