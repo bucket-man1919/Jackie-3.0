@@ -11,7 +11,7 @@ export function applyBlock(ex,block){
  if(!block)return ex;
  const sets=Math.max(1,Math.round(ex.sets*block.setFactor/100));
  const plan=ex.setPlan?.length?ex.setPlan.slice(0,Math.min(sets,ex.setPlan.length)):undefined;
- return {...ex,sets:plan?.length??sets,...(plan?{setPlan:plan}:{}),progression:block.deload||block.loadFactor!==100?'manual':ex.progression};
+ return {...ex,sets:plan?.length??sets,...(plan?{setPlan:plan}:{}),progression:block.deload||block.loadFactor!==100||block.setFactor!==100?'manual':ex.progression};
 }
 export function scaleBlockLoads(logs,ex,block){
  if(!block||block.loadFactor===100||!['barbell','dumbbell'].includes(ex.mode))return logs;
