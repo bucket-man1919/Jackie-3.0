@@ -1,0 +1,1 @@
+import type {Prescription,ExerciseLog,SetLog} from './programme';export function planSets(ex:Prescription,previous:ExerciseLog|undefined,suggested:string):SetLog[];export function validSetPlan(ex:Prescription):boolean;
