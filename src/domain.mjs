@@ -14,45 +14,69 @@ export function weightTrend(points,halfLife=7){
  return sorted.map(p=>{const alpha=last?1-Math.pow(.5,(Date.parse(p.date)-Date.parse(last.date))/86400000/halfLife):1;return last={...p,trendLb:last?last.trendLb+alpha*(p.lb-last.trendLb):p.lb}});
 }
 export function estimated1RM(lb,reps){return Number.isFinite(lb)&&lb>0&&Number.isInteger(reps)&&reps>=1&&reps<=10?(reps===1?lb:lb*(1+reps/30)):null}
-// Enumerate attainable loads directly from the actual plate inventory.
+// Exercise-specific defaults; the ramp is planned backwards from the first work set.
+export function warmupProfile(exerciseKey,mode){
+ if(mode==='dumbbell')return 'accessory';
+ if(exerciseKey==='deadlift')return 'deadlift';
+ if(['squat','front-squat'].includes(exerciseKey))return 'squat';
+ if(['bench','press'].includes(exerciseKey))return 'press';
+ return 'accessory';
+}
 export function warmups(target,bar,inventory,options={}){
  if(!Number.isFinite(target)||!Number.isFinite(bar)||bar<=0||target<=bar||target>3000)return [];
- const cap=Math.floor((target-bar)*1000-0.00001);let sums=new Set([0]);
- const plates=inventory.filter(p=>Number.isFinite(p.lb)&&p.lb>0&&Number.isInteger(p.pairs)&&p.pairs>0);
- // Without equipment configured, suggest theoretical 5 lb increments, not verified loads.
+ const dumbbell=options.mode==='dumbbell',base=dumbbell?5:bar,profile=options.profile??'squat';
+ if(target<=base)return [];
+ const cap=Math.floor((target-base)*1000-0.00001);let sums=new Set([0]);
+ const plates=dumbbell?[]:inventory.filter(p=>Number.isFinite(p.lb)&&p.lb>0&&Number.isInteger(p.pairs)&&p.pairs>0);
  if(!plates.length)for(let n=5000;n<=cap;n+=5000)sums.add(n);
  for(const p of plates){
-  if(!Number.isFinite(p.lb)||p.lb<=0||!Number.isInteger(p.pairs)||p.pairs<=0)continue;
   const step=Math.round(p.lb*2000);if(step<1||Math.abs(step-p.lb*2000)>1e-6)continue;
   const old=[...sums],limit=Math.min(p.pairs,Math.floor(cap/step));
   for(const n of old)for(let i=1;i<=limit&&n+i*step<=cap;i++)sums.add(n+i*step);
  }
- const min=Number.isFinite(options.minimum)?Math.max(bar,options.minimum):bar;
- const available=[...sums].map(s=>bar+s/1000).filter(w=>w>=min&&w<target).sort((a,b)=>a-b);
+ // Conventional deadlifts need the bar elevated to normal pulling height.
+ const floor=profile==='deadlift'?(target>225?bar+90:target>=185?bar+50:bar+20):base;
+ const min=Number.isFinite(options.minimum)?Math.max(floor,options.minimum):floor;
+ const available=[...sums].map(s=>base+s/1000).filter(w=>w>=min&&w<target).sort((a,b)=>a-b);
  if(!available.length)return [];
- const gap=Math.max(5,target*.075);
- const heavy=target>=bar*6;
- const ramp=options.short?[[.6,3],[.82,1]]:heavy?[[.33,5],[.55,3],[.78,2],[.9,1]]:[[0,5],[.5,3],[.7,2],[.85,1]];
- const out=[];
- const simple=w=>Math.abs((w-bar)/5-Math.round((w-bar)/5))<1e-8;
- for(const [fraction,reps] of ramp){
-  const firstHeavy=heavy&&!options.short&&fraction===.33&&available.includes(bar+90)&&bar+90<=target*.45;
-  const desired=Math.max(min,bar,firstHeavy?Math.max(bar+90,target*fraction):target*fraction);
-  const lower=out.length?out.at(-1).weight+gap:min;
-  const candidates=available.filter(w=>w>=lower&&target-w>=gap);
-  if(!candidates.length)continue;
-  // Round to practical 5 lb increments when close enough, without inventing plates.
-  const tolerance=Math.max(2.5,target*.035);
-  const nearby=candidates.filter(w=>Math.abs(w-desired)<=tolerance+1e-8);
-  const conventional=nearby.filter(simple);
-  const pool=conventional.length?conventional:nearby;
-  const w=pool.length?pool.reduce((best,x)=>Math.abs(x-desired)<Math.abs(best-desired)-1e-8?x:best):candidates.filter(w=>w<=desired+1e-8).at(-1);
-  if(w===undefined)continue;
-  out.push({weight:w,reps,rest:fraction>=.8?90:fraction>=.65?60:45});
- }
- if(options.includeBar&&min===bar&&out.length&&out[0].weight>bar)out.unshift({weight:bar,reps:5,rest:45});
- // Very light work may have only an empty-bar preparation set.
- if(!out.length&&!options.short&&available[0]===bar)out.push({weight:bar,reps:3,rest:45});
+ const gap=Math.max(5,target*.05);
+ const pick=(desired,lo,hi,tolerance=target*.025)=>{
+  const candidates=available.filter(w=>w>=lo-1e-8&&w<=hi+1e-8);
+  if(!candidates.length)return undefined;
+  const near=candidates.filter(w=>Math.abs(w-desired)<=Math.max(2.5,tolerance)+1e-8);
+  const conventional=near.filter(w=>Math.abs((w-base)/5-Math.round((w-base)/5))<1e-8);
+  const pool=conventional.length?conventional:near.length?near:candidates;
+  return pool.reduce((a,b)=>Math.abs(b-desired)<Math.abs(a-desired)-1e-8?b:a);
+ };
+ const reduced=!!options.short||profile==='accessory';
+ const starting=profile==='deadlift'?floor:profile==='squat'?(target>=300?Math.min(135,target*.45):Math.max(base,target*.4)):profile==='press'?Math.min(bar+50,Math.max(base,target*.4)):Math.max(base,target*.5);
+ const first=pick(Math.max(min,reduced?target*.6:starting),min,target-gap);
+ if(first===undefined)return profile==='deadlift'||options.short?[]:available[0]===base?[{weight:base,reps:3,rest:45}]:[];
+ const final=pick(target*(reduced?.85:.9),first,target-gap);
+ if(final===undefined)return [];
+ // Start with the final single; increase the size of the jumps going backwards.
+ // Moderate weights need fewer sets; heavier work can have additional singles.
+ const reverse=[final];
+ if(!reduced){
+  let jump=Math.max(5,(target-final)*1.25);
+  const maxJump=profile==='press'?Math.max(25,Math.min(60,target*.25)):Math.max(30,Math.min(90,target*.25));
+  while(reverse.length<12){
+   const current=reverse.at(-1),remaining=current-first;
+   if(remaining<=gap)break;
+   if(remaining<=jump*1.35){reverse.push(first);break}
+   const w=pick(current-jump,first+gap,current-gap);
+   if(w===undefined||w>=current)break;
+   // Avoid squeezing in a tiny extra jump next to the initial loaded set.
+   if(w-first<Math.max(gap,jump*.5)){reverse.push(first);break}
+   reverse.push(w);jump=Math.min(maxJump,jump*1.8);
+  }
+ }else if(final-first>=gap)reverse.push(first);
+ const weights=reverse.reverse();
+ const out=weights.map((weight,i)=>({weight,reps:weights.length===1?(weight/target>=.8?1:5):i===0?5:i===1&&i<weights.length-1?3:1,rest:i===weights.length-1?90:weight/target>=.7?60:45}));
+ // Separate light movement practice from the loaded ramp. Optional and repeatable.
+ const prep=Math.max(0,Math.min(3,Number.isInteger(options.prepSets)?options.prepSets:options.includeBar?1:0));
+ if(prep&&profile!=='deadlift'&&min===base&&out[0]?.weight>base)for(let i=0;i<prep;i++)out.unshift({weight:base,reps:5,rest:45});
+ else if(prep>1&&profile!=='deadlift'&&min===base&&out[0]?.weight===base)for(let i=1;i<prep;i++)out.unshift({weight:base,reps:5,rest:45});
  return out;
 }
 export function replaceWarmups(logs,plan){
