@@ -1,0 +1,17 @@
+{
+  "name": "Jackie 3.0",
+  "short_name": "Jackie",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#11171a",
+  "theme_color": "#11171a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
