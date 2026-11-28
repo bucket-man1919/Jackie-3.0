@@ -23,7 +23,7 @@ export function warmupProfile(exerciseKey,mode){
  return 'accessory';
 }
 export function warmups(target,bar,inventory,options={}){
- if(!Number.isFinite(target)||!Number.isFinite(bar)||bar<=0||target<=bar||target>3000)return [];
+ if(!Number.isFinite(target)||!Number.isFinite(bar)||bar<=0||target>3000)return [];
  const dumbbell=options.mode==='dumbbell',base=dumbbell?5:bar,profile=options.profile??'squat';
  if(target<=base)return [];
  const cap=Math.floor((target-base)*1000-0.00001);let sums=new Set([0]);
@@ -72,11 +72,17 @@ export function warmups(target,bar,inventory,options={}){
   }
  }else if(final-first>=gap)reverse.push(first);
  const weights=reverse.reverse();
+ if(!reduced){
+  const limit=profile==='press'?Math.max(25,Math.min(60,target*.25)):Math.max(30,Math.min(90,target*.25));
+  for(let i=0;i<weights.length-1&&weights.length<12;i++){const a=weights[i],b=weights[i+1];if(b-a>limit+5){const mid=pick((a+b)/2,a+gap,b-gap);if(mid!==undefined){weights.splice(i+1,0,mid);i--}}}
+  for(let i=1;i<weights.length-1;i++){const a=weights[i-1],b=weights[i],c=weights[i+1];if(b-a+5<c-b){const mid=pick(a+(c-a)*.55,a+gap,c-gap);if(mid!==undefined)weights[i]=mid}}
+ }
  const out=weights.map((weight,i)=>({weight,reps:weights.length===1?(weight/target>=.8?1:5):i===0?5:i===1&&i<weights.length-1?3:1,rest:i===weights.length-1?90:weight/target>=.7?60:45}));
  // Separate light movement practice from the loaded ramp. Optional and repeatable.
  const prep=Math.max(0,Math.min(3,Number.isInteger(options.prepSets)?options.prepSets:options.includeBar?1:0));
  if(prep&&profile!=='deadlift'&&min===base&&out[0]?.weight>base)for(let i=0;i<prep;i++)out.unshift({weight:base,reps:5,rest:45});
  else if(prep>1&&profile!=='deadlift'&&min===base&&out[0]?.weight===base)for(let i=1;i<prep;i++)out.unshift({weight:base,reps:5,rest:45});
+ if(prep&&profile==='deadlift'&&out[0]?.weight<=target*.65)for(let i=0;i<prep;i++)out.unshift({weight:out[0].weight,reps:5,rest:45});
  return out;
 }
 export function replaceWarmups(logs,plan){
