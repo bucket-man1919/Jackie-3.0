@@ -1,20 +1,20 @@
 import type {Mode} from './programme';
+export function OwlMark(){return <svg className="owl-mark" viewBox="0 0 128 114" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M32 35Q27 23 26 10L48 23Q64 16 80 23L102 10Q101 23 96 35Q101 48 96 60Q89 77 64 88Q39 77 32 60Q27 48 32 35Z"/><path d="M32 27Q46 26 64 40Q82 26 96 27M33 38Q30 50 42 55Q56 59 64 43Q72 59 86 55Q98 50 95 38"/><circle cx="47" cy="41" r="5" fill="currentColor"/><circle cx="81" cy="41" r="5" fill="currentColor"/><path d="M59 52L64 61L69 52Z" fill="currentColor"/><path d="M32 58Q44 65 49 79M96 58Q84 65 79 79M56 67l3 5 5-5 5 5 3-5M58 77l6 5 6-5M64 88v9M57 87l-3 9M71 87l3 9"/><path d="M6 87h116" strokeWidth="6"/><path d="M14 72v30M23 66v42M105 66v42M114 72v30" strokeWidth="7"/><path d="M44 83v8m5-8v8m30-8v8m5-8v8" strokeWidth="3.5"/></g></svg>}
+export function BrandLockup({full=false}:{full?:boolean}){return <div className={'brand-lockup '+(full?'brand-full':'')}><OwlMark/><div><span className="wordmark-title">Jackie 3.0</span><small>TRAINING JOURNAL</small></div></div>}
 const paths:Record<string,string>={
- rack:'M12 56h8m-4 0V17m44 39h8m-4 0V17M4 24h72M8 13v22m5-26v30m6-26v22m42-22v22m6-26v30m5-26v22M16 49h48',
- bench:'M4 23h72M8 13v20m6-24v28m52-28v28m6-24v20M20 56V22m40 34V22M14 56h12m28 0h12M26 38h31l9 5H35zM36 43v13m24-13v13',
- dumbbell:'M9 27h25m-25-8v16m5-20v24m15-24v24m5-20v16M46 39h25m-25-8v16m5-20v24m15-24v24m5-20v16',
- dbbench:'M8 38h49l13 5H19zM20 43v14m43-14v14M15 57h10m33 0h10M15 24h19m-19-6v12m5-15v18m9-18v18m5-15v12M43 24h19m-19-6v12m5-15v18m9-18v18m5-15v12',
- incline:'M11 39h20l23-24 6 5-25 28H11zM18 48v10m38-36v36M12 58h12m28 0h12',
- bar:'M4 32h72M9 23v18m6-24v30m7-24v18m36-18v18m7-24v30m6-24v18',
- pull:'M12 59V10h56v49M8 59h8m48 0h8M12 19h56M25 19v11m30-11v11M25 30l5 12m25-12-5 12',
- rings:'M14 8h52M27 8v25m26-25v25M27 33a9 9 0 1 0 .1 0M53 33a9 9 0 1 0 .1 0',
- dip:'M16 56V23l23-7m2 40V32l23-7M10 56h12m13 0h12M39 16v17m25-8v17',
- floor:'M8 50h64M18 44l14-12 19 3 11 9M32 32l-2 12m21-9 9-12m4-10a5 5 0 1 0 .1 0',
+ squat:'M6 58h68M14 16h52M19 10v12m42-12v12M40 15a5 5 0 1 0 .1 0M40 25l-8 12 17 5-7 14h12M32 37l-10 10 8 10H18M35 26l-9-5-4-5m23 10 9-5 4-5',
+ bench:'M8 42h57M14 42v16m46-16v16M12 58h10m30 0h16M19 13h48M24 7v12m38-12v12M46 33a5 5 0 1 0 .1 0M41 39l-18-1-9 18H6M41 34l-8-10V13m14 20 9-9V13',
+ deadlift:'M6 58h68M31 12a5 5 0 1 0 .1 0M32 22l14 15-12 7 5 13H27M46 37l5 20h12M32 23l-6 17-4 7M10 47h29M14 40v14m21-14v14',
+ press:'M8 58h64M19 12h42M23 6v12m34-12v12M40 21a5 5 0 1 0 .1 0M40 31v13m-10-13-6-8v-9m26 17 6-8v-9M40 44l-9 12H21m19-12 9 12h10',
+ row:'M8 58h64M25 18a5 5 0 1 0 .1 0M30 26l22 11-8 19h12M52 37l9 19h10M33 29l-4 12-9 3M10 44h30M14 37v14m22-14v14',
+ pull:'M13 58V8h54v50M13 14h54M40 21a5 5 0 1 0 .1 0M40 31v14m-6-14-9-7v-10m21 17 9-7v-10M40 45l-6 10m6-10 6 10',
+ curl:'M40 9a6 6 0 1 0 .1 0M40 21v23m0 0-8 14m8-14 8 14M34 24l-9 14 4 6m17-20 9 14 7-11M54 27h16m-16-5v10m16-10v10',
+ triceps:'M40 17a6 6 0 1 0 .1 0M40 29v15m0 0-8 14m8-14 8 14M34 30l-8-11 7-11m13 22 8-11-7-11M30 8h20m-20-5v10m20-10v10',
+ dumbbell:'M13 32h54M16 22v20m7-24v28m34-28v28m7-24v20',
+ bar:'M7 32h66M13 23v18m6-24v30m42-30v30m6-24v18',
+ floor:'M8 53h64M16 46l18-12 20 3 10 16M34 34l-4 13m24-10 10 16M63 27a5 5 0 1 0 .1 0'
 };
-export function ExerciseArt({exerciseKey,mode,small=false}:{exerciseKey:string;mode:Mode;small?:boolean}){
- const kind=['squat','front-squat','press'].includes(exerciseKey)?'rack':exerciseKey==='bench'?'bench':exerciseKey==='db-bench'?'dbbench':exerciseKey==='db-incline'?'incline':exerciseKey.includes('pull-up')||exerciseKey==='chin-up'?'pull':exerciseKey==='ring-row'?'rings':exerciseKey==='dip'?'dip':exerciseKey==='push-up'?'floor':mode==='barbell'?'bar':mode==='dumbbell'?'dumbbell':mode==='assisted'?'pull':'floor';
- return <svg className={'exercise-art '+(small?'art-small':'')} viewBox="0 0 80 64" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[kind]}/></svg>
-}
+export function ExerciseArt({exerciseKey,mode,small=false}:{exerciseKey:string;mode:Mode;small?:boolean}){const kind=['squat','front-squat','split-squat'].includes(exerciseKey)?'squat':['bench','db-bench','db-incline'].includes(exerciseKey)?'bench':['deadlift','rdl'].includes(exerciseKey)?'deadlift':['press','db-press'].includes(exerciseKey)?'press':['row','db-row'].includes(exerciseKey)?'row':exerciseKey.includes('pull-up')||exerciseKey==='chin-up'?'pull':exerciseKey==='db-curl'?'curl':exerciseKey==='db-triceps'?'triceps':mode==='barbell'?'bar':mode==='dumbbell'?'dumbbell':'floor';return <svg className={'exercise-art '+(small?'art-small':'')} viewBox="0 0 80 64" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[kind]}/></svg>}
 const icons:Record<string,string>={calculator:'M5 3h14v18H5zM8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h2m4 0h2',plates:'M20 7c0 2-3.6 4-8 4S4 9 4 7s3.6-4 8-4 8 2 8 4zM4 7v5c0 2 3.6 4 8 4s8-2 8-4V7M4 12v5c0 2 3.6 4 8 4s8-2 8-4v-5',notes:'M14 3H5v18h14v-9M8 8h5M8 12h3m-3 4h7M14 11l7-7-2-2-7 7v3z',tools:'M14 6a5 5 0 0 0-6 6L3 17l4 4 5-5a5 5 0 0 0 6-6l-4 2-2-2z',effort:'M3 17h4l3-9 4 12 3-7h4',link:'M10 14l4-4M8 16l-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 1 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0',clock:'M12 7v6l4 2M12 2a10 10 0 1 0 .1 0',volume:'M5 20v-6m7 6V9m7 11V4',voice:'M3 9h4l5-4v14l-5-4H3zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',weight:'M5 4h14l2 16H3zM9 8a3 3 0 0 1 6 0',target:'M12 2a10 10 0 1 0 .1 0M12 7a5 5 0 1 0 .1 0M12 11v2',layers:'M12 3l10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5',heart:'M12 21 3 12C-3 5 7 0 12 7c5-7 15-2 9 5z',motion:'M12 3a2 2 0 1 0 .1 0M12 7l-3 6-5 3m8-9 5 5h4M9 13l5 3-2 6'};
 export function LineIcon({name}:{name:string}){return <svg className="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icons[name]??icons.layers}/></svg>}
 export function RestDock({remaining,total,voice,onExtend,onSkip}:{remaining:number;total:number;voice:boolean;onExtend:()=>void;onSkip:()=>void}){
