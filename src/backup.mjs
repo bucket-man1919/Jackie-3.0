@@ -1,4 +1,4 @@
-export const tables=['workouts','weigh_ins','measurements','programmes','exercise_notes','conditioning','prehab_logs','settings','recovery_checkins','issues'];
+export const tables=['workouts','weigh_ins','measurements','programmes','exercise_notes','conditioning','prehab_logs','settings','recovery_checkins','issues','reference_items'];
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const str=x=>typeof x==='string';
 const num=x=>typeof x==='number'&&Number.isFinite(x);
@@ -20,6 +20,7 @@ const checks={
  prehab_logs:r=>day(r.performed_on)&&str(r.routine_key)&&obj(r.details)&&nullable(r.details.values,v=>obj(v)&&Object.values(v).every(str)),
  settings:r=>obj(r.data)&&nullable(r.data.inventory,a=>Array.isArray(a)&&a.every(p=>obj(p)&&positive(p.lb)&&Number.isInteger(p.pairs)&&p.pairs>=0))&&nullable(r.data.bar,positive)&&nullable(r.data.weightGoal,positive)&&nullable(r.data.goals,g=>obj(g)&&Object.values(g).every(positive)),
  recovery_checkins:r=>day(r.measured_on)&&nullable(r.sleep_hours,x=>num(x)&&x>=0&&x<=24)&&nullable(r.back_discomfort,x=>num(x)&&x>=0&&x<=10)&&nullable(r.energy,x=>['low','normal','high'].includes(x))&&str(r.notes),
+ reference_items:r=>textFields(r,['title','category','author','notes','link'])&&r.title.trim().length>0&&r.title.length<=300&&['Training','Rehab','Conditioning','Nutrition','Other'].includes(r.category)&&typeof r.archived==='boolean'&&((r.file_path==null&&r.file_name==null)||(str(r.file_name)&&r.file_path===r.user_id+'/'+r.id+'.pdf')),
  issues:r=>day(r.opened_on)&&textFields(r,['title','context','adjustment','follow_up'])&&['open','watching','resolved'].includes(r.status)&&nullable(r.severity,x=>num(x)&&x>=0&&x<=10)&&nullable(r.workout_id,uuid)&&nullable(r.exercise_key,str)
 };
 export function parseBackup(raw,uid){
