@@ -190,3 +190,10 @@ nav button .nav-icon-wrap svg{margin:0;width:20px;height:20px}
 nav button.selected .nav-icon-wrap{background:var(--accent);color:var(--primary-ink)}
 nav button.selected{font-weight:700}
 @media(max-width:360px){.brand-lockup .wordmark-title{font-size:23px}.exercise.expanded .exercise-art{width:49px;height:42px}}
+
+/* Approved artwork: the original owl, without the mock-up's paper background. */
+.brand-lockup .owl-mark{width:64px;height:43px;object-fit:contain}
+.brand-full .owl-mark{width:160px;height:106px;object-fit:contain}
+:root:not([data-theme="light"]) .owl-mark{filter:brightness(0) invert(94%) sepia(15%) saturate(500%) hue-rotate(345deg)}
+.round-exercise>small{padding-left:0}
+.exercise-heading-right{gap:0}
