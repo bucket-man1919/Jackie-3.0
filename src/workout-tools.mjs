@@ -14,17 +14,17 @@ export function afterCompletion(exercises,index,setIndex){
  const e=exercises[index],s=e?.logs[setIndex];if(!s||s.kind!=='work')return null;
  const pair=pairAt(exercises,index);if(!pair)return null;
  const [a,b]=pair,A=exercises[a],B=exercises[b];
- const remaining=x=>x.logs.some(t=>t.kind==='work'&&!t.done);
- const count=x=>workRounds(x).filter(r=>r.every(t=>t.done)).length;
- // Complete the drop sequence before changing stations.
- if(e.logs.slice(setIndex+1).find(t=>t.kind==='work'&&!t.done)?.target?.role==='drop')return {next:index,rest:0};
- // If a partner has unfinished warmups, leave navigation manual and allow normal rest.
  if([A,B].some(x=>x.logs.some(t=>t.kind==='warmup'&&!t.done)))return null;
- if(index===a&&remaining(B)&&count(B)<count(A))return {next:b,rest:0};
- if(index===b&&remaining(A))return {next:a,rest:Math.max(A.rest,B.rest)};
- if(index===a&&remaining(A))return {next:a,rest:A.rest};
- if(index===b&&remaining(B))return {next:b,rest:B.rest};
- return {next:null,rest:Math.max(A.rest,B.rest)};
+ const rounds=roundRows(exercises,pair),row=rounds.find(r=>r.stations.some(st=>st.exercise===index&&st.sets.includes(setIndex)));
+ if(!row)return null;
+ const pending=st=>st.sets.some(j=>!exercises[st.exercise].logs[j].done);
+ const same=row.stations.find(st=>st.exercise===index);
+ if(same&&pending(same))return {next:index,rest:0};
+ const other=row.stations.find(pending);
+ if(other)return {next:other.exercise,rest:0};
+ const next=rounds.find(r=>r.stations.some(pending))?.stations.find(pending);
+ const rest=row.stations.every(st=>st.sets.length)?Math.max(A.rest,B.rest):e.rest;
+ return {next:next?.exercise??null,rest};
 }
 export function validHistory(w){
  if(!w.title.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(w.performed_on)||!Number.isFinite(Date.parse(w.performed_on)))return false;
