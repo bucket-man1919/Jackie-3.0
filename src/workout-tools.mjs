@@ -61,3 +61,17 @@ export function copyPreviousSets(ex,previous){
  if(!Number.isInteger(reps)||reps<1||!Number.isFinite(weight)||weight<0||(['barbell','dumbbell'].includes(ex.mode)&&weight<=0))return s;
  return {...s,weight:p.weight,reps:p.reps};})};
 }
+
+// Round-oriented display references original log indices, including drop sequences.
+export function roundRows(exercises,indices){
+ const groups=indices.map(i=>{const rounds=[];exercises[i].logs.forEach((s,j)=>{if(s.kind!=='work')return;if(s.target?.role==='drop'&&rounds.length)rounds.at(-1).push(j);else rounds.push([j])});return rounds});
+ return Array.from({length:Math.max(0,...groups.map(g=>g.length))},(_,r)=>({round:r+1,stations:indices.map((i,k)=>({exercise:i,sets:groups[k][r]??[]}))}));
+}
+// Deadline-based cues, not equality with a particular tick. Never replay old warnings.
+export function restCue(deadline,now,previous){
+ if(!deadline||!Number.isFinite(deadline)||!Number.isFinite(now))return null;
+ const left=deadline-now;
+ if(left<=0)return previous?.deadline===deadline&&previous.stage==='end'?null:{deadline,stage:'end',message:'Rest over'};
+ if(left<=10000&&left>1000&&!(previous?.deadline===deadline))return {deadline,stage:'warning',message:'Ten seconds left'};
+ return null;
+}
