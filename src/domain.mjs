@@ -14,4 +14,41 @@ export function weightTrend(points,halfLife=7){
  return sorted.map(p=>{const alpha=last?1-Math.pow(.5,(Date.parse(p.date)-Date.parse(last.date))/86400000/halfLife):1;return last={...p,trendLb:last?last.trendLb+alpha*(p.lb-last.trendLb):p.lb}});
 }
 export function estimated1RM(lb,reps){return Number.isFinite(lb)&&lb>0&&Number.isInteger(reps)&&reps>=1&&reps<=10?(reps===1?lb:lb*(1+reps/30)):null}
-export function warmups(target,bar,inventory){if(!Number.isFinite(target)||target<=bar)return [];const out=[];for(const [fraction,reps] of [[0,5],[.5,5],[.7,3],[.85,2]]){let weight=Math.max(bar,Math.floor(target*fraction/2.5)*2.5);while(weight>bar&&!plateLoad(weight,bar,inventory))weight-=2.5;if(weight<target&&plateLoad(weight,bar,inventory)&&!out.some(x=>x.weight===weight))out.push({weight,reps})}return out}
+// Enumerate attainable loads directly from the actual plate inventory.
+export function warmups(target,bar,inventory,options={}){
+ if(!Number.isFinite(target)||!Number.isFinite(bar)||bar<=0||target<=bar||target>3000)return [];
+ const cap=Math.floor((target-bar)*1000-0.00001);let sums=new Set([0]);
+ for(const p of inventory){
+  if(!Number.isFinite(p.lb)||p.lb<=0||!Number.isInteger(p.pairs)||p.pairs<=0)continue;
+  const step=Math.round(p.lb*2000);if(step<1||Math.abs(step-p.lb*2000)>1e-6)continue;
+  const old=[...sums],limit=Math.min(p.pairs,Math.floor(cap/step));
+  for(const n of old)for(let i=1;i<=limit&&n+i*step<=cap;i++)sums.add(n+i*step);
+ }
+ const min=Number.isFinite(options.minimum)?Math.max(bar,options.minimum):bar;
+ const available=[...sums].map(s=>bar+s/1000).filter(w=>w>=min&&w<target).sort((a,b)=>a-b);
+ if(!available.length)return [];
+ const gap=Math.max(5,target*.075);
+ const ramp=options.short?[[.6,3],[.82,1]]:[[0,5],[.5,4],[.7,3],[.85,1]];
+ const out=[];
+ for(const [fraction,reps] of ramp){
+  const desired=Math.max(min,bar,target*fraction);
+  // Prefer a lower attainable load, never repeat a ramp or add a near-work set.
+  const w=available.filter(w=>w<=desired+1e-8).at(-1);
+  if(w===undefined||target-w<gap||out.length&&w-out.at(-1).weight<gap)continue;
+  out.push({weight:w,reps,rest:fraction>=.8?90:fraction>=.65?60:45});
+ }
+ // Very light work may have only an empty-bar preparation set.
+ if(!out.length&&!options.short&&available[0]===bar)out.push({weight:bar,reps:3,rest:45});
+ return out;
+}
+export function replaceWarmups(logs,plan){
+ if(logs.some(s=>s.kind==='work'&&s.done))return logs;
+ const done=logs.filter(s=>s.kind==='warmup'&&s.done),max=done.reduce((n,s)=>Math.max(n,Number(s.weight)||0),0);
+ return [...done,...plan.filter(s=>s.weight>max).map(s=>({weight:String(s.weight),reps:String(s.reps),done:false,rpe:'',kind:'warmup',restSeconds:s.rest})),...logs.filter(s=>s.kind==='work')];
+}
+export function restAfterSet(ex,logs,index){
+ const s=logs[index];if(!s)return ex.rest;
+ if(s.kind==='warmup')return logs.slice(index+1).some(t=>t.kind==='warmup'&&!t.done)?s.restSeconds??60:Math.max(90,Math.min(ex.rest,180));
+ if(logs.slice(index+1).find(t=>t.kind==='work'&&!t.done)?.target?.role==='drop')return 0;
+ return ex.rest;
+}
