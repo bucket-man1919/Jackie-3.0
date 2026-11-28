@@ -166,3 +166,5 @@ section>small,.hero>small{letter-spacing:1.5px}
 nav{background:var(--nav)}
 nav button.selected{color:var(--accent)}
 @media(max-width:360px){.exercise-heading-right .exercise-art{width:46px}.exercise.expanded .exercise-art{width:55px}.exercise.expanded:not(.pair-member) .accordion strong{font-size:20px}.round-grid{grid-template-columns:minmax(0,1.4fr) 46px 38px 26px;gap:4px}.rest-dock{padding:9px;gap:7px}.rest-ring{width:53px;height:53px}.rest-copy strong{font-size:14px}}
+
+.settings-card{padding:0 14px}.settings-card>details{border:0;padding:0}.settings-card>details[open]{padding-bottom:14px}.settings-card>details>summary{display:flex;align-items:center;gap:12px;min-height:58px;list-style:none;color:var(--ink)}.settings-card>details>summary::-webkit-details-marker{display:none}.settings-card>details>summary>.line-icon{color:var(--illustration);width:23px;height:23px}.settings-card>details>summary>strong{flex:1;font-size:16px}.settings-card>details>summary:after{content:'+';font-size:20px;color:var(--muted)}.settings-card>details[open]>summary:after{content:'−'}
