@@ -77,7 +77,7 @@ export function warmups(target,bar,inventory,options={}){
   for(let i=0;i<weights.length-1&&weights.length<12;i++){const a=weights[i],b=weights[i+1];if(b-a>limit+5){const mid=pick((a+b)/2,a+gap,b-gap);if(mid!==undefined){weights.splice(i+1,0,mid);i--}}}
   for(let i=1;i<weights.length-1;i++){const a=weights[i-1],b=weights[i],c=weights[i+1];if(b-a+5<c-b){const mid=pick(a+(c-a)*.55,a+gap,c-gap);if(mid!==undefined)weights[i]=mid}}
  }
- const out=weights.map((weight,i)=>({weight,reps:weights.length===1?(weight/target>=.8?1:5):i===0?5:i===1&&i<weights.length-1?3:1,rest:i===weights.length-1?90:weight/target>=.7?60:45}));
+ const out=weights.map((weight,i)=>({weight,reps:weights.length===1?(weight===base?5:weight/target>=.8?1:5):i===0?5:i===1&&i<weights.length-1?3:1,rest:i===weights.length-1?90:weight/target>=.7?60:45}));
  // Separate light movement practice from the loaded ramp. Optional and repeatable.
  const prep=Math.max(0,Math.min(3,Number.isInteger(options.prepSets)?options.prepSets:options.includeBar?1:0));
  if(prep&&profile!=='deadlift'&&min===base&&out[0]?.weight>base)for(let i=0;i<prep;i++)out.unshift({weight:base,reps:5,rest:45});
