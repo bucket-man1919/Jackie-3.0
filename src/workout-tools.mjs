@@ -15,7 +15,7 @@ export function afterCompletion(exercises,index,setIndex){
  const pair=pairAt(exercises,index);if(!pair)return null;
  const [a,b]=pair,A=exercises[a],B=exercises[b];
  const remaining=x=>x.logs.some(t=>t.kind==='work'&&!t.done);
- const count=x=>x.logs.filter(t=>t.kind==='work'&&t.done).length;
+ const count=x=>workRounds(x).filter(r=>r.every(t=>t.done)).length;
  // Complete the drop sequence before changing stations.
  if(e.logs.slice(setIndex+1).find(t=>t.kind==='work'&&!t.done)?.target?.role==='drop')return {next:index,rest:0};
  // If a partner has unfinished warmups, leave navigation manual and allow normal rest.
@@ -40,10 +40,11 @@ export function quickPrescription(ex){
 export function workoutGroups(exercises){
  const groups=[];for(let i=0;i<exercises.length;i++){const pair=pairAt(exercises,i);if(pair&&pair[0]===i){groups.push(pair);i++}else groups.push([i]);}return groups;
 }
+function workRounds(ex){const rounds=[];for(const s of ex.logs.filter(s=>s.kind==='work')){if(s.target?.role==='drop'&&rounds.length)rounds.at(-1).push(s);else rounds.push([s]);}return rounds;}
 export function groupRounds(exercises,indices){
- const work=indices.map(i=>exercises[i].logs.filter(s=>s.kind==='work'));
+ const work=indices.map(i=>workRounds(exercises[i]));
  const total=Math.max(0,...work.map(w=>w.length));
- let done=0;for(let i=0;i<total;i++){if(work.every(w=>!w[i]||w[i].done))done++;else break;}
+ let done=0;for(let i=0;i<total;i++){if(work.every(w=>!w[i]||w[i].every(s=>s.done)))done++;else break;}
  return {done,total};
 }
 export function nextUnfinished(exercises,index){
