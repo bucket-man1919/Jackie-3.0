@@ -32,11 +32,12 @@ export function warmups(target,bar,inventory,options={}){
  if(!available.length)return [];
  const gap=Math.max(5,target*.075);
  const heavy=target>=bar*6;
- const ramp=options.short?[[.6,3],[.82,1]]:heavy?[[.33,5],[.55,3],[.77,2],[.9,1]]:[[0,5],[.5,3],[.7,2],[.85,1]];
+ const ramp=options.short?[[.6,3],[.82,1]]:heavy?[[.33,5],[.55,3],[.78,2],[.9,1]]:[[0,5],[.5,3],[.7,2],[.85,1]];
  const out=[];
  const simple=w=>Math.abs((w-bar)/5-Math.round((w-bar)/5))<1e-8;
  for(const [fraction,reps] of ramp){
-  const desired=Math.max(min,bar,target*fraction);
+  const firstHeavy=heavy&&!options.short&&fraction===.33&&available.includes(bar+90)&&bar+90<=target*.45;
+  const desired=Math.max(min,bar,firstHeavy?Math.max(bar+90,target*fraction):target*fraction);
   const lower=out.length?out.at(-1).weight+gap:min;
   const candidates=available.filter(w=>w>=lower&&target-w>=gap);
   if(!candidates.length)continue;
