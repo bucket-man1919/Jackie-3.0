@@ -9,8 +9,16 @@ async function put(e:Entry){const d=await db;await new Promise<void>((resolve,re
 export async function save(table:Table,row:RecordRow){await put({key:row.user_id+':'+table+':'+row.id,table,row,pending:true})}
 export async function cached(user:string,table:Table){return (await all()).filter(e=>e.table===table&&e.row.user_id===user).map(e=>e.row)}
 export async function pendingCount(user:string){return (await all()).filter(e=>e.pending&&e.row.user_id===user).length}
+// Compare and write within one IndexedDB transaction so a new local edit
+// cannot be lost when an earlier cloud request finishes.
+async function conditionalPut(entry:Entry,accept:(current:Entry|undefined)=>boolean){
+ const d=await db;await new Promise<void>((resolve,reject)=>{const tx=d.transaction('records','readwrite'),store=tx.objectStore('records'),get=store.get(entry.key);
+ get.onsuccess=()=>{if(accept(get.result))store.put(entry)};
+ tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+ });
+}
 let busy=false;
 export async function sync(user:string,tables:Table[]){if(busy)return;busy=true;try{const {data,error}=await supabase.auth.getSession();if(error||data.session?.user.id!==user)throw Error('Sign in to sync');
- for(const e of (await all()).filter(e=>e.pending&&e.row.user_id===user)){const {error}=await supabase.from(e.table).upsert(e.row);if(error)throw error;const current=(await all()).find(x=>x.key===e.key);if(current?.row.updated_at===e.row.updated_at)await put({...e,pending:false})}
- for(const table of tables){let from=0;while(true){const {data,error}=await supabase.from(table).select('*').eq('user_id',user).order('id').range(from,from+499);if(error)throw error;for(const row of data as RecordRow[]){const key=user+':'+table+':'+row.id;const local=(await all()).find(x=>x.key===key);if(!local?.pending)await put({key,table,row,pending:false})}if(data.length<500)break;from+=500}}
+ for(const e of (await all()).filter(e=>e.pending&&e.row.user_id===user)){const {error}=await supabase.from(e.table).upsert(e.row);if(error)throw error;await conditionalPut({...e,pending:false},current=>!!current&&current.row.updated_at===e.row.updated_at&&JSON.stringify(current.row)===JSON.stringify(e.row))}
+ for(const table of tables){let from=0;while(true){const {data,error}=await supabase.from(table).select('*').eq('user_id',user).order('id').range(from,from+499);if(error)throw error;for(const row of data as RecordRow[]){const key=user+':'+table+':'+row.id;await conditionalPut({key,table,row,pending:false},local=>!local?.pending&&(!local||local.row.updated_at<=row.updated_at))}if(data.length<500)break;from+=500}}
  }finally{busy=false}}
