@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {planSets,validSetPlan} from '../src/set-planning.mjs';
+const ex={sets:3,min:5,max:5,mode:'barbell',trainingMax:200};
+test('straight sets use previous per-set weights or suggested load',()=>{assert.equal(planSets(ex,{logs:[{kind:'work',done:true,weight:'95'}]},'100')[0].weight,'95');assert.equal(planSets(ex,undefined,'100').length,3)});
+test('top and backoff percent targets remain distinct',()=>{const e={...ex,sets:2,setPlan:[{role:'top',min:3,max:3,percent:90},{role:'backoff',min:8,max:8,percent:70}]};assert.equal(validSetPlan(e),true);const r=planSets(e,undefined,'');assert.equal(r[0].weight,'180');assert.equal(r[1].weight,'140');assert.equal(r[1].reps,'8');assert.equal(r[1].target.role,'backoff')});
+test('invalid percentages and mismatched sets rejected',()=>{assert.equal(validSetPlan({...ex,setPlan:[{role:'top',min:5,max:5}]}),false);assert.equal(validSetPlan({...ex,sets:1,trainingMax:0,setPlan:[{role:'top',min:5,max:5,percent:85}]}),false)});
