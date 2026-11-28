@@ -18,7 +18,10 @@ export function estimated1RM(lb,reps){return Number.isFinite(lb)&&lb>0&&Number.i
 export function warmups(target,bar,inventory,options={}){
  if(!Number.isFinite(target)||!Number.isFinite(bar)||bar<=0||target<=bar||target>3000)return [];
  const cap=Math.floor((target-bar)*1000-0.00001);let sums=new Set([0]);
- for(const p of inventory){
+ const plates=inventory.filter(p=>Number.isFinite(p.lb)&&p.lb>0&&Number.isInteger(p.pairs)&&p.pairs>0);
+ // Without equipment configured, suggest theoretical 5 lb increments, not verified loads.
+ if(!plates.length)for(let n=5000;n<=cap;n+=5000)sums.add(n);
+ for(const p of plates){
   if(!Number.isFinite(p.lb)||p.lb<=0||!Number.isInteger(p.pairs)||p.pairs<=0)continue;
   const step=Math.round(p.lb*2000);if(step<1||Math.abs(step-p.lb*2000)>1e-6)continue;
   const old=[...sums],limit=Math.min(p.pairs,Math.floor(cap/step));
