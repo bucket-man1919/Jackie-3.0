@@ -29,7 +29,7 @@ export function afterCompletion(exercises,index,setIndex){
 export function validHistory(w){
  if(!w.title.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(w.performed_on)||!Number.isFinite(Date.parse(w.performed_on)))return false;
  const completed=w.exercises.flatMap(e=>e.skipped?[]:e.logs.filter(s=>s.done&&s.kind==='work').map(s=>({e,s})));
- if(!completed.length)return false;
+ if(!completed.length||w.exercises.some(e=>e.effort.trim()&&!(Number(e.effort)>=5&&Number(e.effort)<=10)))return false;
  return w.exercises.every(e=>e.logs.every(s=>!s.done||(Number.isInteger(Number(s.reps))&&Number(s.reps)>0&&(s.weight.trim()===''?!['barbell','dumbbell'].includes(e.mode):Number.isFinite(Number(s.weight))&&Number(s.weight)>=0&&(!['barbell','dumbbell'].includes(e.mode)||Number(s.weight)>0))&&(!s.rpe.trim()||(Number(s.rpe)>=5&&Number(s.rpe)<=10)))));
 }
 export function quickPrescription(ex){
