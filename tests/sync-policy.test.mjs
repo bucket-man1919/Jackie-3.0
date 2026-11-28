@@ -1,0 +1,11 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {localEdit,pushDecision,acknowledge,acceptPull,samePayload} from '../src/sync-policy.mjs';
+const t1='2026-11-28T10:00:00.000Z',t2='2026-11-28T10:01:00.000Z',t3='2026-11-28T10:02:00.000Z';
+const row={id:'record',user_id:'owner',updated_at:t1,exercises:[{weight:'100',done:false}]};
+const entry={key:'owner:workouts:record',table:'workouts',row,pending:false};
+const edit=(base=entry)=>localEdit(base,{...entry,row:{...row,updated_at:t2,exercises:[{weight:'105',done:true}]}},'rev1');
+test('new offline record inserts only when no remote version exists',()=>{const e=edit(undefined);const n=localEdit(undefined,e,'new');assert.equal(pushDecision(n,null),'insert');assert.equal(pushDecision(n,row),'conflict')});
+test('stale device does not overwrite a changed cloud record',()=>{const e=edit();assert.equal(pushDecision(e,row),'update');assert.equal(pushDecision(e,{...row,updated_at:t3}),'conflict');assert.equal(pushDecision(e,null),'conflict')});
+test('successful remote write can be recognized after lost response',()=>{const e=edit();assert.equal(pushDecision(e,{...e.row,updated_at:'2026-11-28T10:01:00+00:00',created_at:t1}),'ack');assert.equal(samePayload(e.row,{...e.row,exercises:[{done:true,weight:'105'}]}),true)});
+test('new local set edit during upload survives and advances cloud baseline',()=>{const e=edit(),newer=localEdit(e,{...e,row:{...e.row,updated_at:t3,notes:'second edit'}},'rev2');const result=acknowledge(newer,e,e.row);assert.equal(result.pending,true);assert.equal(result.row.notes,'second edit');assert.equal(result.base,t2);assert.equal(pushDecision(result,e.row),'update')});
+test('acknowledgement only clears matching edit; pending rows cannot be replaced by pull',()=>{const e=edit();assert.equal(acknowledge(e,e,e.row).pending,false);assert.equal(acceptPull(e,{...row,updated_at:t3}),false);assert.equal(acceptPull(entry,{...row,updated_at:t3}),true);assert.equal(acceptPull({...entry,row:{...row,updated_at:t3}},row),false)});
+test('legacy pending record with unknown base is retained on conflict',()=>{const e={...edit(),base:undefined};assert.equal(pushDecision(e,row),'conflict');assert.equal(pushDecision(e,e.row),'ack')});
