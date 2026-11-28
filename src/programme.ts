@@ -1,7 +1,7 @@
 export type Mode='barbell'|'dumbbell'|'bodyweight'|'assisted';
 export type Progression='manual'|'linear'|'double'|'rpe';
 export type SetTarget={role:'straight'|'top'|'backoff'|'drop'|'amrap';min:number;max:number;percent?:number};
-export type Prescription={key:string;name:string;sets:number;min:number;max:number;mode:Mode;rest:number;notes:string;progression?:Progression;increment?:number;targetRpe?:number;startWeight?:number;muscles?:string[];setPlan?:SetTarget[];trainingMax?:number};
+export type Prescription={key:string;name:string;sets:number;min:number;max:number;mode:Mode;rest:number;notes:string;progression?:Progression;increment?:number;targetRpe?:number;startWeight?:number;muscles?:string[];setPlan?:SetTarget[];trainingMax?:number;supersetNext?:string};
 export type Template={key:string;title:string;exercises:Prescription[]};
 const e=(key:string,name:string,sets:number,min:number,max=min,mode:Mode='barbell',rest=180,notes=''):Prescription=>({key,name,sets,min,max,mode,rest,notes});
 const squat=e('squat','Low-bar squat',3,5),pull=e('assisted-pull-up','Assisted pull-ups',3,5,8,'assisted',120,'Record assistance method; stay short of failure.');
