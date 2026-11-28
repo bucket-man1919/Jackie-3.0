@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {configureUtterance} from './speech-voice';
 import {restCue,type RestCue} from './workout-tools.mjs';
 export function useWorkoutWake(enabled:boolean){
  const [status,setStatus]=useState('Off');
@@ -29,7 +30,7 @@ export function useRestSound(enabled:boolean,deadline:number,now:number){
  function say(message:string){
   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){setStatus('Voice unavailable · using tones if supported');fallback();return}
   try{
-   const u=new SpeechSynthesisUtterance(message);u.lang='en-US';u.rate=1.05;u.volume=1;
+   const u=configureUtterance(new SpeechSynthesisUtterance(message));
    if(speech.current)window.speechSynthesis.cancel();
    speech.current=u;
    u.onstart=()=>setStatus('');
