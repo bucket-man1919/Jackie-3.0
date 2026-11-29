@@ -6,6 +6,12 @@ import {localEdit,pushDecision,acknowledge,acceptPull,equal,type SyncEntry as En
 const db=new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('jackie-v3',1);r.onupgradeneeded=()=>r.result.createObjectStore('records',{keyPath:'key'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
 async function all():Promise<Entry[]>{const d=await db;return new Promise((resolve,reject)=>{const r=d.transaction('records').objectStore('records').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 async function mutate(key:string,fn:(current:Entry|undefined)=>Entry|undefined){const d=await db;await new Promise<void>((resolve,reject)=>{const tx=d.transaction('records','readwrite'),store=tx.objectStore('records'),get=store.get(key);get.onsuccess=()=>{try{const next=fn(get.result);if(next)store.put(next)}catch(e){tx.abort();reject(e)}};tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error??Error('Local transaction aborted'))})}
+// Only remove a previously synced cache entry after a complete successful cloud pull.
+async function removeMissing(previous:Entry,user:string){
+ const result=await supabase.from(previous.table).select('id').eq('id',previous.row.id).eq('user_id',user).maybeSingle();
+ if(result.error)throw result.error;if(result.data)return;
+ const d=await db;await new Promise<void>((resolve,reject)=>{const tx=d.transaction('records','readwrite'),store=tx.objectStore('records'),get=store.get(previous.key);get.onsuccess=()=>{const current=get.result as Entry|undefined;if(current&&!current.pending&&equal(current.row,previous.row))store.delete(previous.key)};tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error??Error('Local reconciliation aborted'))});
+}
 export async function save(table:Table,row:RecordRow){const key=row.user_id+':'+table+':'+row.id;const revision=crypto.randomUUID();await mutate(key,current=>localEdit(current,{key,table,row,pending:true},revision))}
 export async function cached(user:string,table:Table){return (await all()).filter(e=>e.table===table&&e.row.user_id===user).map(e=>e.row)}
 export async function pendingCount(user:string){return (await all()).filter(e=>e.pending&&e.row.user_id===user).length}
@@ -36,6 +42,6 @@ async function performSync(user:string,tables:Table[]){
    await mutate(e.key,current=>current?.pending&&current.revision===e.revision&&equal(current.row,e.row)?{...current,issue:message}:current);
   }
  }
- for(const table of tables){let from=0;while(true){const {data,error}=await supabase.from(table).select('*').eq('user_id',user).order('id').range(from,from+499);if(error)throw error;for(const row of data as RecordRow[]){const key=user+':'+table+':'+row.id;await mutate(key,local=>acceptPull(local,row)?{key,table,row,pending:false,base:row.updated_at}:local)}if(data.length<500)break;from+=500}}
+ for(const table of tables){const before=(await all()).filter(e=>e.table===table&&e.row.user_id===user&&!e.pending);const seen=new Set<string>();let from=0;while(true){const {data,error}=await supabase.from(table).select('*').eq('user_id',user).order('id').range(from,from+499);if(error)throw error;for(const row of data as RecordRow[]){const key=user+':'+table+':'+row.id;seen.add(key);await mutate(key,local=>acceptPull(local,row)?{key,table,row,pending:false,base:row.updated_at}:local)}if(data.length<500)break;from+=500}for(const entry of before){if(!seen.has(entry.key))await removeMissing(entry,user)}}
  if(errors.length)throw Error(errors.length+' record(s) need sync attention. Other records were processed. '+errors[0]);
 }
