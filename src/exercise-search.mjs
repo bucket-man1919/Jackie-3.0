@@ -1,0 +1,4 @@
+const norm=s=>String(s??'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).map(w=>w==='dumbell'||w==='dumbells'?'dumbbell':w==='tricep'?'triceps':w==='bicep'?'biceps':w==='curls'?'curl':w==='rows'?'row':w==='extensions'?'extension':w==='pullovers'?'pullover':w==='raises'?'raise':w).join(' ');
+export function titleCase(s){return String(s).replace(/\b[a-z][a-z0-9]*\b/gi,w=>['rdl','pjr','ez','ohp','db','bb'].includes(w.toLowerCase())?w.toUpperCase():w[0].toUpperCase()+w.slice(1).toLowerCase())}
+export function matchesExercise(ex,query){const q=norm(query);if(!q)return true;const text=norm([ex.name,ex.key,...(ex.searchAliases??[]),...(ex.muscles??[]),ex.mode].join(' '));return q.split(' ').every(t=>text.includes(t))}
+export function duplicateExercise(ex,library){const n=norm(ex.name);return n?library.find(e=>e.key!==ex.key&&[e.name,...(e.searchAliases??[])].some(s=>norm(s)===n)):undefined}
