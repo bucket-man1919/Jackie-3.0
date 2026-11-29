@@ -1,3 +1,4 @@
+import {titleCase} from './exercise-search.mjs';
 import type {Prescription,Mode} from './programme';
 import type {RecordRow} from './storage';
 export const muscleGroups=['Chest','Back','Shoulders','Biceps','Triceps','Quads','Glutes','Hamstrings','Posterior chain','Core','Calves','Forearms'];
@@ -54,6 +55,6 @@ const added:Prescription[]=[
  {...ex("reverse-crunch","Reverse crunch","bodyweight",["Core"],10,15),searchAliases:["reverse crunches"]},
  {...ex("dead-bug","Dead bug","bodyweight",["Core"],6,10),searchAliases:["dead bugs"]},
 ];
-export const catalog:Prescription[]=[...originalCatalog.map(e=>({...e,searchAliases:aliases[e.key]??[]})),...added];
+export const catalog:Prescription[]=[...originalCatalog.map(e=>({...e,searchAliases:aliases[e.key]??[]})),...added].map(e=>({...e,name:titleCase(e.name)}));
 export type ExerciseProfile={definition?:Prescription;aliases?:string[];equipment?:string;reference?:string};
-export function libraryFrom(rows:RecordRow[],prescriptions:Prescription[]){const m=new Map(catalog.map(e=>[e.key,e]));for(const e of prescriptions)m.set(e.key,{...m.get(e.key),...e});for(const r of rows){const d=(r.setup as ExerciseProfile|undefined)?.definition;if(d&&d.key===r.exercise_key)m.set(d.key,{...m.get(d.key),...d});const existing=m.get(String(r.exercise_key)),p=r.setup as ExerciseProfile|undefined;if(existing&&p?.aliases?.length)m.set(existing.key,{...existing,searchAliases:[...new Set([...(existing.searchAliases??[]),...p.aliases])]})}return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name))}
+export function libraryFrom(rows:RecordRow[],prescriptions:Prescription[]){const m=new Map(catalog.map(e=>[e.key,e]));for(const e of prescriptions)m.set(e.key,{...m.get(e.key),...e});for(const r of rows){const d=(r.setup as ExerciseProfile|undefined)?.definition;if(d&&d.key===r.exercise_key)m.set(d.key,{...m.get(d.key),...d});const existing=m.get(String(r.exercise_key)),p=r.setup as ExerciseProfile|undefined;if(existing&&p?.aliases?.length)m.set(existing.key,{...existing,searchAliases:[...new Set([...(existing.searchAliases??[]),...p.aliases])]})}return [...m.values()].map(e=>({...e,name:titleCase(e.name)})).sort((a,b)=>a.name.localeCompare(b.name))}
