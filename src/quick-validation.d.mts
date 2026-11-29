@@ -1,0 +1,1 @@
+import type {Prescription} from './programme';export function quickErrors(title:string,items:Prescription[]):string[];export function quickLoad(e:Prescription):string|undefined;
