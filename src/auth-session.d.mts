@@ -1,0 +1,1 @@
+import type {Session} from '@supabase/supabase-js';export function restoreOutcome(session:Session|null|undefined,error:unknown):{kind:'retry'}|{kind:'login';reason:string}|{kind:'session';uid:string};
