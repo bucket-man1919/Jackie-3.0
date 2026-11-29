@@ -21,3 +21,6 @@ Six new pure sync-policy tests and five existing backup tests passed in a JavaSc
 
 ## Remaining limitations
 One active editing device/browser tab per record is recommended. There is no automated field-level conflict merge or remote deletion propagation. Conflict resolution requires review of both versions and a retained backup. Older app versions can still use the old write path, so update both devices. Offline cold start depends on the cached app shell, retained browser storage and session validity. Browser storage can be evicted; local pending data is not a substitute for cloud sync and private backups. A full backup restore and concurrent-device end-to-end test have not been performed.
+
+## v1.0.1 — session restoration
+Explicitly enable the SDK's persisted-session and auto-refresh defaults. Retry recoverable startup auth failures instead of immediately presenting a login form; check again on foreground and reconnection. Request persistent browser storage when supported. Sign out with local scope only. No password storage, JWT lifetime change, auth bypass, or database change. Four pure auth-policy checks passed. Live iOS cold-start after more than one hour, network-loss recovery, and deployment remain to be tested. If a token is revoked or browser storage is removed, sign in again. Persistent browser storage is not guaranteed.
