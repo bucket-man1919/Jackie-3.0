@@ -197,3 +197,6 @@ nav button.selected{font-weight:700}
 :root:not([data-theme="light"]) .owl-mark{filter:brightness(0) invert(94%) sepia(15%) saturate(500%) hue-rotate(345deg)}
 .round-exercise>small{padding-left:0}
 .exercise-heading-right{gap:0}
+
+/* Phone-first searchable exercise selection */
+.exercise-picker{margin:12px 0}.exercise-picker>label{margin-bottom:5px}.exercise-picker-toggle{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px}.exercise-picker-panel{border:1px solid var(--edge);border-radius:12px;background:var(--well);padding:10px}.exercise-picker-panel>small{display:block;margin:7px 0}.exercise-picker-results{max-height:min(42vh,320px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:4px;-webkit-overflow-scrolling:touch}.exercise-picker-results>button{text-align:left;display:flex;flex-direction:column;gap:3px;flex-shrink:0;min-height:48px;background:var(--panel);border:1px solid var(--edge);padding:9px 12px}.exercise-picker-results>button small{font-weight:400}.exercise-picker-results>button.chosen{border-color:var(--accent)}
