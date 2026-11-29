@@ -8,7 +8,7 @@ export function liftStats(workouts,key){
  const reps=Number(s.reps),lb=Number(s.weight);if(!Number.isInteger(reps)||reps<=0)continue;sets++;
  if(e.mode==='bodyweight'&&(!s.weight.trim()||lb===0))strictReps=Math.max(strictReps,reps);
  if(!['barbell','dumbbell'].includes(e.mode)||!Number.isFinite(lb)||lb<=0)continue;
- volume+=lb*reps*(e.mode==='dumbbell'?2:1);
+ volume+=lb*reps*(e.mode==='dumbbell'?(e.loadCount??2):1);
  if(!records[reps]||records[reps].lb<lb)records[reps]={reps,lb,date:w.performed_on};
  const est=estimated1RM(lb,reps);if(est!==null){max=Math.max(max??0,est);if(!best||est>best.lb)best={lb:est,date:w.performed_on}}
  }}
