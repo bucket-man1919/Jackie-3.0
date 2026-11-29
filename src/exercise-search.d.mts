@@ -1,0 +1,1 @@
+import type {Prescription} from './programme';export function titleCase(s:string):string;export function matchesExercise(ex:Prescription,query:string):boolean;export function duplicateExercise(ex:Prescription,library:Prescription[]):Prescription|undefined;
