@@ -24,3 +24,6 @@ One active editing device/browser tab per record is recommended. There is no aut
 
 ## v1.0.1 — session restoration
 Explicitly enable the SDK's persisted-session and auto-refresh defaults. Retry recoverable startup auth failures instead of immediately presenting a login form; check again on foreground and reconnection. Request persistent browser storage when supported. Sign out with local scope only. No password storage, JWT lifetime change, auth bypass, or database change. Four pure auth-policy checks passed. Live iOS cold-start after more than one hour, network-loss recovery, and deployment remain to be tested. If a token is revoked or browser storage is removed, sign in again. Persistent browser storage is not guaranteed.
+
+## v1.1 — nutrition and morning assessment
+See [Nutrition and Recovery](NUTRITION_AND_RECOVERY.md) for schema, sync, optional-field and backup semantics plus verification. Additive database migration, existing history preserved. Deleted nutrition records remain tombstones. Sync/backup registries extended; complete-day nutrition averages explicitly exclude incomplete estimates. 25 relevant pure logic checks and rollback-only database tests passed. Full CI and real device acceptance remain separate. Update older clients before using nutrition data.
