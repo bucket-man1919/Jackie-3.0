@@ -1,1 +1,1 @@
-export function sameCheckin(row:Record<string,unknown>|undefined,fields:{day:string;sleep:string;back:string;energy:string;notes:string}):boolean;
+export function sameCheckin(row:Record<string,unknown>|undefined,fields:{day:string;sleep:string;back:string;energy:string;notes:string;sleepQuality?:number|null;soreness?:number|null;soreMuscles?:string[];appetite?:string}):boolean;
