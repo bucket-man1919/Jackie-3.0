@@ -4,7 +4,7 @@ export const equal=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonica
 const instant=(a,b)=>typeof a==='string'&&typeof b==='string'&&Number.isFinite(Date.parse(a))&&Date.parse(a)===Date.parse(b);
 export function samePayload(local,remote){
  if(!remote)return false;
- return Object.keys(local).filter(k=>local[k]!==undefined).every(k=>['updated_at','created_at','started_at','finished_at'].includes(k)&&instant(local[k],remote[k])||equal(local[k],remote[k]));
+ return Object.keys(local).filter(k=>local[k]!==undefined).every(k=>['updated_at','created_at','started_at','finished_at','deleted_at','completed_at','assessed_at'].includes(k)&&instant(local[k],remote[k])||equal(local[k],remote[k]));
 }
 export function localEdit(current,entry,revision){
  return {...entry,pending:true,revision,base:current?.pending?current.base:current?.row.updated_at??null};
