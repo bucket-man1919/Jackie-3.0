@@ -26,3 +26,6 @@ This release changes presentation and local UI preferences, not database schemas
 - The sign-in screen uses a larger lockup; the PWA icon uses the same owl emblem.
 - Exercise cards and superset rows contain text and logging controls, with no decorative movement illustrations.
 - Keep the rest dock and paired-round logging intact; the selected navigation tab uses a cocoa pill.
+
+## v1.1 — nutrition and recovery
+Retain five tabs. Today gains a compact Food Journal card and renamed Morning Assessment; Progress opens weekly nutrition review. Shared theme tokens, Helvetica, rounded cards, subtle protein progress bar, 44px touch targets, selected muscle chips and sleep-quality buttons, labelled optional soreness slider. No score that implies readiness or compliance. Meal editor pre-fills favourite snapshot, saving never edits template unless explicitly managing favourites. Keep missing estimates and incomplete logging distinct. See [Nutrition and Recovery](NUTRITION_AND_RECOVERY.md).
