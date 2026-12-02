@@ -14,7 +14,7 @@ const logged=e=>prescription(e)&&textFields(e,['effort','sessionNotes','setup'])
 const score=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
 const mealFields=r=>categories.includes(r.category)&&textFields(r,['description','portion'])&&r.description.trim().length>0&&r.description.length<=5000&&r.portion.length<=1000&&nullable(r.protein_g,x=>num(x)&&x>=0&&x<=1000)&&nullable(r.deleted_at,stamp);
 const checks={
- nutrition_meals:r=>mealFields(r)&&day(r.journal_date)&&nullable(r.meal_time,x=>str(x)&&/^([01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?$/.test(x)),
+ nutrition_meals:r=>mealFields(r)&&day(r.journal_date)&&nullable(r.meal_time,x=>str(x)&&/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?$/.test(x)),
  meal_favourites:r=>mealFields(r)&&str(r.name)&&r.name.trim().length>0&&r.name.length<=200,
  nutrition_days:r=>day(r.journal_date)&&str(r.observation)&&r.observation.length<=10000&&nullable(r.completed_at,stamp),
  workouts:r=>day(r.performed_on)&&stamp(r.started_at)&&nullable(r.finished_at,stamp)&&textFields(r,['title','notes'])&&['draft','completed','abandoned'].includes(r.status)&&Array.isArray(r.exercises)&&r.exercises.length>0&&r.exercises.every(logged),
