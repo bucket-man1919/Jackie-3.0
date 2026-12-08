@@ -27,3 +27,6 @@ Explicitly enable the SDK's persisted-session and auto-refresh defaults. Retry r
 
 ## v1.1 — nutrition and morning assessment
 See [Nutrition and Recovery](NUTRITION_AND_RECOVERY.md) for schema, sync, optional-field and backup semantics plus verification. Additive database migration, existing history preserved. Deleted nutrition records remain tombstones. Sync/backup registries extended; complete-day nutrition averages explicitly exclude incomplete estimates. 25 relevant pure logic checks and rollback-only database tests passed. Full CI and real device acceptance remain separate. Update older clients before using nutrition data.
+
+## v1.1.1 — weigh-in clarity
+Actual latest weight is the headline on Today and Progress; smoothed trend is secondary. Raw history retains all stored entries, including earlier same-date duplicates. Daily trend takes the most recently updated reading per date deterministically. Local commit is awaited before reporting saved; duplicate taps locked and repeated identical latest date/value prevented on the same device. No schema migration or historical record removal. Four targeted logic checks passed; CI/device acceptance outstanding.
