@@ -1,0 +1,6 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {weighInHistory,dailyWeighIns} from '../src/weigh-ins.mjs';import {weightTrend} from '../src/domain.mjs';
+const rows=[{id:'b',measured_on:'2026-12-07',weight_lb:231.6,updated_at:'2026-12-07T14:02:00Z'},{id:'a',measured_on:'2026-12-07',weight_lb:232,updated_at:'2026-12-07T14:00:00Z'},{id:'c',measured_on:'2026-11-30',weight_lb:232.2,updated_at:'2026-11-30T13:00:00Z'}];
+test('history preserves distinct raw same-day entries in chronological order',()=>{assert.equal(weighInHistory(rows).map(r=>r.id).join(','),'b,a,c');assert.equal(rows.length,3)});
+test('daily trend takes latest saved same-date reading regardless of input order',()=>{assert.equal(dailyWeighIns(rows).at(-1).lb,231.6);assert.equal(dailyWeighIns([...rows].reverse()).at(-1).lb,231.6);assert.equal(dailyWeighIns(rows).length,2)});
+test('actual value stays distinct from smoothed trend',()=>{const p=weightTrend(dailyWeighIns(rows)).at(-1);assert.equal(p.lb,231.6);assert.equal(p.trendLb.toFixed(1),'231.9')});
+test('empty or invalid readings do not produce a misleading actual weight',()=>{assert.equal(dailyWeighIns([]).length,0);assert.equal(dailyWeighIns([{...rows[0],weight_lb:0}]).length,0)});
