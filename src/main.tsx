@@ -120,8 +120,8 @@ function App(){const [uid,setUid]=useState(''),[ready,setReady]=useState(false),
  if(kind==='weight'){
   if(weightLock.current)return;weightLock.current=true;setWeightBusy(true);setWeightSaved('');setError('');
   try{
-   const existing=weighInHistory(await cached(uid,'weigh_ins')).find(r=>r.measured_on===date&&Number(r.weight_lb)===value);
-   if(existing){setWeights(old=>old.some(r=>r.id===existing.id)?old:[...old,existing]);setWeight('');setWeightSaved(value+' lb already recorded for '+date);weightAttempt.current=null;return}
+   const existing=weighInHistory(await cached(uid,'weigh_ins')).find(r=>r.measured_on===date);
+   if(existing&&Number(existing.weight_lb)===value){setWeights(old=>old.some(r=>r.id===existing.id)?old:[...old,existing]);setWeight('');setWeightSaved(value+' lb already recorded for '+date);weightAttempt.current=null;return}
    const attempt=weightAttempt.current;
    const row:RecordRow=attempt&&attempt.user_id===uid&&attempt.measured_on===date&&Number(attempt.weight_lb)===value?attempt:{id:crypto.randomUUID(),user_id:uid,updated_at:stamp(),measured_on:date,weight_lb:value,notes:''};
    weightAttempt.current=row;await save('weigh_ins',row);setWeights(old=>[...old.filter(r=>r.id!==row.id),row]);setWeight('');setWeightSaved('✓ '+value+' lb saved for '+date+' on this device.');weightAttempt.current=null;void flush();
